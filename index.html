@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal de Evidencias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#12303a; --ink-2:#4a6670; --teal:#0f766e; --teal-d:#0b5c56; --teal-l:#d9efec;
+  --sand:#f6f1e7; --card:#fffdf8; --line:#e6dfd0; --coral:#e4572e; --gold:#e9b44c;
+  --ok:#2f8f5b; --radius:18px;
+  --head:'Fraunces',Georgia,serif; --body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:var(--body);color:var(--ink);background:#dfe8e6;
+  background-image:radial-gradient(circle at 15% 20%,#cfe3df 0,transparent 40%),radial-gradient(circle at 85% 80%,#f0e2c4 0,transparent 40%);
+  display:flex;align-items:center;justify-content:center;padding:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+
+/* ---------- marco del teléfono ---------- */
+.phone{width:100%;max-width:400px;height:min(840px,calc(100vh - 32px));background:var(--sand);
+  border-radius:38px;border:10px solid #0d2229;box-shadow:0 30px 60px -20px rgba(13,34,41,.55);
+  display:flex;flex-direction:column;overflow:hidden;position:relative}
+@media(max-width:480px){
+  body{padding:0;background:var(--sand)}
+  .phone{max-width:none;height:100vh;border:0;border-radius:0;box-shadow:none}
+}
+.topbar{display:flex;align-items:center;gap:10px;padding:16px 18px 10px;min-height:62px}
+.topbar h1{font-family:var(--head);font-size:20px;line-height:1.15;flex:1}
+.topbar .num{width:30px;height:30px;border-radius:10px;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
+.back{width:36px;height:36px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.scroll{flex:1;overflow-y:auto;padding:4px 18px 24px}
+.scroll::-webkit-scrollbar{width:0}
+
+/* ---------- barra inferior ---------- */
+.tabbar{display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 6px 10px}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:10.5px;color:var(--ink-2);font-weight:500;border-radius:12px}
+.tabbar button svg{width:22px;height:22px}
+.tabbar button.on{color:var(--teal);}
+.tabbar button.on svg{stroke-width:2.2}
+
+/* ---------- componentes ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.eyebrow{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:14px;font-weight:600;font-size:15px;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--teal);color:#fff}
+.btn.primary:hover{background:var(--teal-d)}
+.btn.ghost{background:var(--card);border:1px solid var(--line)}
+.btn.danger{background:#fbe9e3;color:#b23a18}
+.btn.block{width:100%}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:500;background:var(--teal-l);color:var(--teal-d)}
+.chip.warn{background:#fbeccb;color:#8a5b00}
+.chip.coral{background:#fbe1d8;color:#a8381a}
+label.f{display:block;margin-bottom:14px}
+label.f>span{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--ink-2)}
+.in{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;outline:none;transition:border-color .15s,box-shadow .15s}
+.in:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(15,118,110,.15)}
+textarea.in{min-height:84px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.file{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1.5px dashed #c9bfa9;border-radius:12px;background:#fff;cursor:pointer;font-size:14px}
+.file input{display:none}
+.file svg{width:20px;height:20px;color:var(--teal);flex:none}
+.file .fn{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
+.file.has .fn{color:var(--ink);font-weight:500}
+.empty{text-align:center;padding:36px 20px;color:var(--ink-2)}
+.empty b{display:block;font-family:var(--head);font-size:18px;color:var(--ink);margin-bottom:4px}
+.banner{background:#fbeccb;color:#6e4a00;border-radius:14px;padding:10px 14px;font-size:13px;margin-bottom:14px;display:flex;gap:8px;align-items:center}
+
+/* ---------- auth ---------- */
+.hero{padding:34px 24px 10px;text-align:left}
+.logo{width:52px;height:52px;border-radius:16px;background:var(--teal);display:grid;place-items:center;margin-bottom:18px;box-shadow:0 8px 18px -6px rgba(15,118,110,.6)}
+.logo svg{width:28px;height:28px;stroke:#fff}
+.hero h1{font-family:var(--head);font-size:32px;line-height:1.05;letter-spacing:-.01em}
+.hero p{margin-top:8px;color:var(--ink-2);font-size:15px;line-height:1.45}
+.seg{display:flex;background:#e9e2d1;border-radius:14px;padding:4px;margin:20px 0 18px}
+.seg button{flex:1;padding:10px 4px;border-radius:11px;font-size:13.5px;font-weight:600;color:var(--ink-2)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.radios{display:flex;gap:10px;margin-bottom:14px}
+.radios label{flex:1;position:relative}
+.radios input{position:absolute;opacity:0}
+.radios span{display:block;text-align:center;padding:11px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font-weight:600;font-size:14px}
+.radios input:checked+span{border-color:var(--teal);background:var(--teal-l);color:var(--teal-d)}
+
+/* ---------- inicio ---------- */
+.greet{padding:6px 0 14px}
+.greet h2{font-family:var(--head);font-size:26px;line-height:1.1}
+.greet p{color:var(--ink-2);font-size:14px;margin-top:4px}
+.progress{padding:16px;display:flex;align-items:center;gap:16px;background:var(--ink);color:#fff;border:0;margin-bottom:16px}
+.ring{--p:0;width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:conic-gradient(var(--gold) calc(var(--p)*1%),rgba(255,255,255,.18) 0)}
+.ring i{font-style:normal;width:50px;height:50px;border-radius:50%;background:var(--ink);display:grid;place-items:center;font-weight:600;font-size:14px}
+.progress h3{font-family:var(--head);font-size:17px}
+.progress p{font-size:12.5px;opacity:.75;margin-top:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:118px;transition:transform .1s,box-shadow .15s;position:relative}
+.tile:hover{box-shadow:0 8px 18px -10px rgba(18,48,58,.4)}
+.tile:active{transform:scale(.97)}
+.tile .n{font-family:var(--head);font-weight:700;font-size:13px;color:var(--teal)}
+.tile .ic{width:34px;height:34px;border-radius:11px;background:var(--teal-l);display:grid;place-items:center}
+.tile .ic svg{width:19px;height:19px;stroke:var(--teal-d)}
+.tile h4{font-size:14px;font-weight:600;line-height:1.2}
+.tile small{font-size:12px;color:var(--ink-2);margin-top:auto}
+.tile.done .ic{background:#d6efe0}
+.tile.done .ic svg{stroke:var(--ok)}
+.tile.wide{grid-column:1/-1;flex-direction:row;align-items:center;min-height:0;background:var(--coral);border-color:var(--coral);color:#fff}
+.tile.wide .ic{background:rgba(255,255,255,.2)}
+.tile.wide .ic svg{stroke:#fff}
+.tile.wide .n,.tile.wide small{color:rgba(255,255,255,.85)}
+.tile.wide small{margin:0}
+
+/* ---------- listas ---------- */
+.item{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start}
+.item .dot{width:40px;height:40px;border-radius:12px;background:var(--teal-l);display:grid;place-items:center;flex:none;font-family:var(--head);font-weight:700;color:var(--teal-d)}
+.item .body{flex:1;min-width:0}
+.item h4{font-size:15px;font-weight:600}
+.item .sub{font-size:13px;color:var(--ink-2);margin-top:2px}
+.item .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.item .acts{display:flex;gap:2px}
+.icon-btn{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--ink-2)}
+.icon-btn:hover{background:#efe8d8}
+.icon-btn svg{width:17px;height:17px}
+.fab{position:absolute;right:20px;bottom:86px;z-index:5;box-shadow:0 12px 24px -8px rgba(15,118,110,.7);border-radius:99px;padding:14px 20px}
+
+/* ---------- perfil ---------- */
+.avatar{width:96px;height:96px;border-radius:50%;background:var(--teal-l);border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line);margin:4px auto 8px;display:grid;place-items:center;overflow:hidden;position:relative;cursor:pointer}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar svg{width:40px;height:40px;stroke:var(--teal-d)}
+.avatar input{display:none}
+.hint{text-align:center;font-size:12.5px;color:var(--ink-2);margin-bottom:18px}
+
+/* ---------- habilidades / intereses ---------- */
+.skill{margin-bottom:12px}
+.skill header{display:flex;align-items:center;gap:10px}
+.skill header b{flex:1;font-size:15px}
+.dots{display:flex;gap:6px;margin-top:12px}
+.dots button{flex:1;height:34px;border-radius:10px;background:#efe8d8;font-size:12px;font-weight:600;color:var(--ink-2)}
+.dots button.on{background:var(--teal);color:#fff}
+.dots button[disabled]{cursor:default}
+.legend{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-2);margin-top:6px}
+.sw{width:46px;height:28px;border-radius:99px;background:#d9d1bf;position:relative;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw.on{background:var(--teal)}
+.sw.on::after{transform:translateX(18px)}
+
+/* ---------- hoja modal ---------- */
+.overlay{position:absolute;inset:0;background:rgba(13,34,41,.5);z-index:20;display:flex;align-items:flex-end;animation:fade .18s}
+.sheet{background:var(--sand);width:100%;max-height:92%;overflow-y:auto;border-radius:26px 26px 0 0;padding:10px 20px 26px;animation:up .22s}
+.sheet .grab{width:42px;height:5px;border-radius:9px;background:#cdc3ac;margin:0 auto 14px}
+.sheet h3{font-family:var(--head);font-size:21px;margin-bottom:16px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@keyframes fade{from{opacity:0}}
+.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-size:13.5px;z-index:30;animation:up .2s;max-width:90%;text-align:center}
+
+/* ---------- C.V. ---------- */
+.paper{background:#fff;border:1px solid var(--line);border-radius:6px;padding:20px 18px;font-size:12.5px;line-height:1.45;box-shadow:0 6px 18px -10px rgba(0,0,0,.35)}
+.paper .head{display:flex;gap:14px;align-items:center;border-bottom:2px solid var(--teal);padding-bottom:12px;margin-bottom:12px}
+.paper .ph{width:68px;height:68px;border-radius:50%;background:var(--teal-l);overflow:hidden;flex:none;display:grid;place-items:center}
+.paper .ph img{width:100%;height:100%;object-fit:cover}
+.paper h2{font-family:var(--head);font-size:20px}
+.paper h5{font-family:var(--head);font-size:13px;color:var(--teal-d);text-transform:uppercase;letter-spacing:.08em;margin:14px 0 6px;border-bottom:1px solid var(--line);padding-bottom:3px}
+.paper .r{display:flex;justify-content:space-between;gap:10px;margin-bottom:5px}
+.paper .r span:last-child{color:var(--ink-2);white-space:nowrap;font-size:11.5px}
+.paper .tags{display:flex;flex-wrap:wrap;gap:5px}
+.paper .tags span{background:var(--teal-l);color:var(--teal-d);padding:2px 8px;border-radius:99px;font-size:11.5px}
+#print-root{display:none}
+
+@media print{
+  body{background:#fff;display:block;padding:0}
+  .phone{display:none!important}
+  #print-root{display:block}
+  #print-root .paper{border:0;box-shadow:none;font-size:12pt;padding:0}
+  @page{margin:18mm}
+}
+</style>
+<!-- Para exportar el C.V. a PDF dentro de la app. Para uso sin internet, descarga este archivo a www/ y cambia la ruta -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+<div class="phone" id="phone"></div>
+<div id="print-root"></div>
+
+<script>
+/* ================= utilidades ================= */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MONTHS = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fmtDate = d => { if(!d) return ''; const [y,m] = d.split('-'); return (m ? MONTHS[+m-1]+' ' : '') + y; };
+const range = (a,b,open) => [fmtDate(a), fmtDate(b) || open].filter(Boolean).join(' – ');
+const readFile = f => new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error); r.readAsDataURL(f); });
+
+const I = {
+  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+  cap:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5"/>',
+  ticket:'<path d="M3 8a2 2 0 002-2h14a2 2 0 002 2v3a2 2 0 000 4v3a2 2 0 00-2 2H5a2 2 0 00-2-2v-3a2 2 0 000-4z" transform="translate(0 -1)"/><path d="M13 7v10" stroke-dasharray="2 2"/>',
+  brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>',
+  rocket:'<path d="M5 15c-1 1-2 4-2 6 2 0 5-1 6-2"/><path d="M14 4c3-1 6-1 7-1 0 1 0 4-1 7l-6 6-5-5z"/><circle cx="15.5" cy="8.5" r="1.5"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  heart:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.7A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>',
+  print:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><rect x="7" y="14" width="10" height="7"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  clip:'<path d="M20 12l-8 8a5 5 0 01-7-7l9-9a3.500 3.500 0 015 5l-9 9a2 2 0 01-3-3l8-8"/>',
+  doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>',
+  link:'<path d="M10 14a4 4 0 005.700 0l3-3a4 4 0 00-5.700-5.700l-1 1"/><path d="M14 10a4 4 0 00-5.700 0l-3 3a4 4 0 005.700 5.700l1-1"/>',
+  out:'<path d="M10 4H5v16h5M16 8l4 4-4 4M20 12H9"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'
+};
+const svg = (n, sw=1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
+
+/* ================= datos ================= */
+const SECTIONS = {
+  academica:{ n:3, title:'Formación académica', icon:'cap', add:'Agregar estudio', empty:'Aún no registras estudios',
+    fields:[
+      {k:'nivel',label:'Nivel',type:'select',opts:['Bachillerato','Técnico superior universitario','Licenciatura','Ingeniería','Especialidad','Maestría','Doctorado'],req:1},
+      {k:'inst',label:'Institución',req:1},
+      {k:'fi',label:'Fecha de inicio',type:'date',half:1,req:1},
+      {k:'ff',label:'Fecha de fin',type:'date',half:1,hint:'Déjala vacía si sigues cursando'},
+      {k:'doc',label:'Documento (título, constancia, boleta)',type:'file'}],
+    head:r=>r.nivel, sub:r=>r.inst, meta:r=>range(r.fi,r.ff,'En curso') },
+  extra:{ n:4, title:'Formación extracurricular', icon:'ticket', add:'Agregar evento', empty:'Aún no registras eventos',
+    fields:[
+      {k:'tipo',label:'Tipo de evento',type:'select',opts:['Curso','Congreso','Certificación','Conferencia','Otro'],req:1},
+      {k:'nombre',label:'Nombre del evento',req:1},
+      {k:'fecha',label:'Fecha',type:'date',req:1},
+      {k:'doc',label:'Documento (constancia, diploma)',type:'file'}],
+    head:r=>r.nombre, sub:r=>r.tipo, meta:r=>fmtDate(r.fecha) },
+  laboral:{ n:5, title:'Experiencia laboral', icon:'brief', add:'Agregar experiencia', empty:'Aún no registras experiencia',
+    fields:[
+      {k:'empresa',label:'Empresa',req:1},
+      {k:'puesto',label:'Puesto',req:1},
+      {k:'fi',label:'Fecha de inicio',type:'date',half:1,req:1},
+      {k:'ff',label:'Fecha de fin',type:'date',half:1,hint:'Déjala vacía si es tu empleo actual'},
+      {k:'doc',label:'Documento (constancia laboral, carta)',type:'file'}],
+    head:r=>r.puesto, sub:r=>r.empresa, meta:r=>range(r.fi,r.ff,'Actual') },
+  proyecto:{ n:6, title:'Proyectos y prácticas', icon:'rocket', add:'Agregar proyecto', empty:'Aún no registras proyectos',
+    fields:[
+      {k:'nombre',label:'Nombre',req:1},
+      {k:'tipo',label:'Tipo',type:'radio',opts:['Práctica','Proyecto'],req:1},
+      {k:'asig',label:'Asignatura',req:1},
+      {k:'link',label:'Link / evidencia',type:'url',placeholder:'https://…'},
+      {k:'coment',label:'Comentario',type:'textarea'}],
+    head:r=>r.nombre, sub:r=>r.asig, meta:r=>r.tipo }
+};
+const SKILLS = ['Comunicación','Compromiso','Liderazgo','Analizar datos','Administrar datos'];
+const LEVELS = ['Básico','Medio','Sólido','Avanzado','Experto'];
+const INTERESTS = { deporte:'Deporte', cultural:'Cultural' };
+
+const S = {
+  user:null, role:null, route:'auth', authTab:'login', intTab:'deporte', sheet:null, toast:null,
+  profile:{foto:'',nombre:'',tel:'',correo:'',ine:'',curp:'',acta:''},
+  lists:{
+    academica:[{nivel:'Ingeniería',inst:'Instituto Tecnológico de Saltillo',fi:'2022-08-01',ff:'',doc:'boleta-2026.pdf'}],
+    extra:[{tipo:'Curso',nombre:'Introducción a Python',fecha:'2025-06-14',doc:'constancia-python.pdf'}],
+    laboral:[], proyecto:[{nombre:'Sistema de inventarios',tipo:'Proyecto',asig:'Base de datos',link:'',coment:'Entrega final con 92 de calificación.'}]
+  },
+  skills:{'Comunicación':3,'Liderazgo':2},
+  interests:{deporte:[{nombre:'Torneo de fútbol interno',doc:''}], cultural:[]}
+};
+const ro = () => S.role === 'invitado';
+
+/* ================= persistencia (IndexedDB) ================= */
+let ready = false, saveTimer;
+const idb = () => new Promise((res,rej)=>{ const r = indexedDB.open('portalEvidencias',1);
+  r.onupgradeneeded = () => r.result.createObjectStore('kv');
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function save(){
+  if(!ready) return;
+  try{ const db = await idb();
+    db.transaction('kv','readwrite').objectStore('kv').put({user:S.user,role:S.role,profile:S.profile,lists:S.lists,skills:S.skills,interests:S.interests},'state');
+  }catch(e){ console.warn('No se pudo guardar',e); }
+}
+const queueSave = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save,300); };
+async function load(){
+  try{ const db = await idb();
+    const d = await new Promise((res,rej)=>{ const q = db.transaction('kv').objectStore('kv').get('state'); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); });
+    if(d){ Object.assign(S,d); S.route = S.user ? 'home' : 'auth'; }
+  }catch(e){ console.warn('No se pudo cargar',e); }
+  ready = true; render();
+}
+
+/* ================= navegación ================= */
+function go(route){ S.route = route; S.sheet = null; render(); const sc = document.querySelector('.scroll'); if(sc) sc.scrollTop = 0; }
+function toast(msg){ S.toast = msg; render(); setTimeout(()=>{ S.toast = null; render(); }, 1800); }
+
+/* ================= progreso ================= */
+function progress(){
+  const p = S.profile, pf = ['foto','nombre','tel','correo','ine','curp','acta'].filter(k=>p[k]).length;
+  const sk = Object.keys(S.skills).length, it = S.interests.deporte.length + S.interests.cultural.length;
+  return {
+    cuenta: S.user ? 1 : 0,
+    perfil: pf/7,
+    academica: S.lists.academica.length ? 1:0, extra: S.lists.extra.length ? 1:0,
+    laboral: S.lists.laboral.length ? 1:0, proyecto: S.lists.proyecto.length ? 1:0,
+    habilidades: sk ? 1:0, intereses: it ? 1:0
+  };
+}
+
+/* ================= render principal ================= */
+function render(){
+  queueSave();
+  const ph = document.getElementById('phone');
+  const r = S.route;
+  let body = '';
+  if(r==='auth') body = vAuth();
+  else {
+    const map = { home:vHome, cuenta:vCuenta, perfil:vPerfil, habilidades:vSkills, intereses:vInterests, cv:vCV };
+    body = (map[r] || vList)();
+    body += tabbar();
+  }
+  ph.innerHTML = body + (S.sheet ? vSheet() : '') + (S.toast ? `<div class="toast">${esc(S.toast)}</div>` : '');
+  bind();
+  if(r==='cv') document.getElementById('print-root').innerHTML = cvHTML();
+}
+
+function appHeader(title, num, back=true){
+  return `<div class="topbar">${back?`<button class="back" onclick="go('home')" aria-label="Volver">${svg('back',2.2)}</button>`:''}
+    ${num?`<div class="num">${num}</div>`:''}<h1>${title}</h1></div>`;
+}
+function tabbar(){
+  const t = [['home','Inicio','home'],['perfil','Perfil','user'],['habilidades','Habilidades','star'],['intereses','Intereses','heart'],['cv','C.V.','print']];
+  return `<nav class="tabbar">${t.map(([k,l,i])=>`<button class="${S.route===k?'on':''}" onclick="go('${k}')">${svg(i)}<span>${l}</span></button>`).join('')}</nav>`;
+}
+
+/* ---------- 1. Cuenta: control de acceso ---------- */
+function vAuth(){
+  const t = S.authTab;
+  const tabs = `<div class="seg">${[['login','Iniciar sesión'],['registro','Registro'],['invitado','Invitado']].map(([k,l])=>`<button class="${t===k?'on':''}" onclick="S.authTab='${k}';render()">${l}</button>`).join('')}</div>`;
+  let form = '';
+  if(t==='login') form = `<form id="fLogin">
+      <label class="f"><span>Usuario</span><input class="in" name="user" required autocomplete="username" placeholder="tu.usuario"></label>
+      <label class="f"><span>Clave</span><input class="in" type="password" name="pass" required autocomplete="current-password" placeholder="••••••••"></label>
+      <button class="btn primary block">Entrar</button></form>`;
+  if(t==='registro') form = `<form id="fReg">
+      <div class="radios"><label><input type="radio" name="tipo" value="Local" checked><span>Local</span></label><label><input type="radio" name="tipo" value="Externo"><span>Externo</span></label></div>
+      <label class="f"><span>Nombre completo</span><input class="in" name="nombre" required></label>
+      <label class="f"><span>Correo</span><input class="in" type="email" name="correo" required></label>
+      <div class="row2"><label class="f"><span>Usuario</span><input class="in" name="user" required></label>
+      <label class="f"><span>Clave</span><input class="in" type="password" name="pass" minlength="6" required></label></div>
+      <button class="btn primary block">Crear cuenta</button></form>`;
+  if(t==='invitado') form = `<div class="card" style="margin-bottom:16px"><b style="font-family:var(--head);font-size:17px">Acceso de consulta</b>
+      <p style="color:var(--ink-2);font-size:14px;margin-top:6px;line-height:1.45">Como invitado puedes ver las evidencias publicadas, pero no agregar, editar ni eliminar información.</p></div>
+      <button class="btn primary block" id="bGuest">Entrar como invitado</button>`;
+  return `<div class="scroll" style="padding-top:0"><div class="hero"><div class="logo">${svg('doc',2)}</div>
+    <h1>Portal de<br>Evidencias</h1><p>Reúne tu formación, experiencia y proyectos en un solo lugar y genera tu C.V.</p></div>
+    <div style="padding:0 24px">${tabs}${form}</div></div>`;
+}
+
+/* ---------- Inicio ---------- */
+function vHome(){
+  const pr = progress();
+  const keys = ['cuenta','perfil','academica','extra','laboral','proyecto','habilidades','intereses'];
+  const pct = Math.round(keys.reduce((a,k)=>a+pr[k],0)/keys.length*100);
+  const tile = (n,key,title,icon,route,sub)=>`<button class="tile ${pr[key]>=1?'done':''}" onclick="go('${route}')">
+      <span class="n">0${n}</span><span class="ic">${svg(icon)}</span><h4>${title}</h4><small>${sub}</small></button>`;
+  const L = S.lists;
+  const name = (S.profile.nombre || S.user || 'Invitado').split(' ')[0];
+  return appHeader('Portal de Evidencias', 0, false).replace('<div class="num">0</div>','') +
+  `<div class="scroll">
+    <div class="greet"><h2>Hola, ${esc(name)}</h2><p>${ro()?'Estás en modo consulta.':'Completa cada sección para armar tu C.V.'}</p></div>
+    <div class="card progress"><div class="ring" style="--p:${pct}"><i>${pct}%</i></div>
+      <div><h3>Tu portafolio</h3><p>${pct===100?'¡Todo listo para imprimir!':'Avance de las 8 secciones capturables'}</p></div></div>
+    <div class="grid">
+      ${tile(1,'cuenta','Cuenta','lock','cuenta',S.role==='invitado'?'Invitado':(S.role||'Sesión')+' · activa')}
+      ${tile(2,'perfil','Perfil','user','perfil',Math.round(pr.perfil*7)+' de 7 datos')}
+      ${tile(3,'academica','Formación académica','cap','academica',L.academica.length+' registro(s)')}
+      ${tile(4,'extra','Formación extracurricular','ticket','extra',L.extra.length+' evento(s)')}
+      ${tile(5,'laboral','Experiencia laboral','brief','laboral',L.laboral.length+' registro(s)')}
+      ${tile(6,'proyecto','Proyectos y prácticas','rocket','proyecto',L.proyecto.length+' registro(s)')}
+      ${tile(7,'habilidades','Habilidades','star','habilidades',Object.keys(S.skills).length+' de '+SKILLS.length)}
+      ${tile(8,'intereses','Intereses','heart','intereses',(S.interests.deporte.length+S.interests.cultural.length)+' evidencia(s)')}
+      <button class="tile wide" onclick="go('cv')"><span class="ic">${svg('print')}</span><div><span class="n">09</span><h4>Imprimir C.V.</h4></div><small style="margin-left:auto">Generar →</small></button>
+    </div></div>`;
+}
+
+/* ---------- Cuenta ---------- */
+function vCuenta(){
+  return appHeader('Cuenta',1) + `<div class="scroll">
+    <div class="card" style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
+      <div class="logo" style="margin:0;width:48px;height:48px">${svg('user',2)}</div>
+      <div><b style="font-size:16px">${esc(S.user)}</b><div style="margin-top:6px"><span class="chip ${ro()?'warn':''}">${esc(S.role==='invitado'?'Invitado · solo consulta':'Usuario '+S.role)}</span></div></div></div>
+    <div class="eyebrow" style="margin:18px 0 8px">Control de acceso</div>
+    <div class="card" style="font-size:14px;line-height:1.6">
+      <div class="r" style="display:flex;justify-content:space-between"><span>Inicio de sesión</span><span class="chip">Activo</span></div>
+      <div class="r" style="display:flex;justify-content:space-between;margin-top:6px"><span>Tipo de registro</span><span class="chip">${esc(S.role==='invitado'?'—':S.role)}</span></div>
+      <div class="r" style="display:flex;justify-content:space-between;margin-top:6px"><span>Permisos</span><span class="chip ${ro()?'warn':''}">${ro()?'Lectura':'Lectura y escritura'}</span></div></div>
+    <button class="btn danger block" style="margin-top:20px" onclick="logout()">${svg('out')} Cerrar sesión</button></div>`;
+}
+
+/* ---------- 2. Perfil ---------- */
+function vPerfil(){
+  const p = S.profile, d = ro()?'disabled':'';
+  const fileF = (k,l)=>`<label class="f"><span>${l}</span><span class="file ${p[k]?'has':''}">${svg('clip')}<span class="fn">${esc(p[k]||'Adjuntar archivo')}</span>
+      <input type="file" data-file="${k}" ${d}></span></label>`;
+  return appHeader('Perfil',2) + `<div class="scroll">
+    ${ro()?'<div class="banner">Modo invitado: solo puedes consultar.</div>':''}
+    <label class="avatar" title="Cambiar foto">${p.foto?`<img src="${p.foto}" alt="Foto de perfil">`:svg('user',1.6)}
+      <input type="file" accept="image/*" id="foto" ${d}></label>
+    <div class="hint">Foto de perfil</div>
+    <form id="fPerfil">
+      <label class="f"><span>Nombre completo</span><input class="in" name="nombre" value="${esc(p.nombre)}" required ${d}></label>
+      <div class="row2"><label class="f"><span>Teléfono</span><input class="in" name="tel" type="tel" inputmode="tel" value="${esc(p.tel)}" ${d}></label>
+      <label class="f"><span>CURP</span><input class="in" name="curp" maxlength="18" minlength="18" style="text-transform:uppercase" value="${esc(p.curp)}" ${d}></label></div>
+      <label class="f"><span>Correo</span><input class="in" name="correo" type="email" value="${esc(p.correo)}" ${d}></label>
+      ${fileF('ine','INE (identificación)')}
+      ${fileF('acta','Acta de nacimiento')}
+      ${ro()?'':'<button class="btn primary block">Guardar perfil</button>'}
+    </form></div>`;
+}
+
+/* ---------- 3-6. Listas genéricas ---------- */
+function docChip(r){
+  const ic = svg('doc').replace('<svg','<svg width="12" height="12"');
+  if(!r.doc) return '';
+  return r.docData
+    ? `<a class="chip" href="${r.docData}" download="${esc(r.doc)}" style="text-decoration:none">${ic} ${esc(r.doc)}</a>`
+    : `<span class="chip">${ic} ${esc(r.doc)}</span>`;
+}
+function vList(){
+  const key = S.route, sec = SECTIONS[key], rows = S.lists[key];
+  const items = rows.map((r,i)=>`<div class="card item">
+      <div class="dot">${esc((sec.head(r)||'?')[0].toUpperCase())}</div>
+      <div class="body"><h4>${esc(sec.head(r))}</h4><div class="sub">${esc(sec.sub(r))}</div>
+        <div class="meta"><span class="chip warn">${svg('cal').replace('<svg','<svg width="12" height="12"')} ${esc(sec.meta(r))}</span>
+        ${docChip(r)}
+        ${r.link?`<a class="chip" href="${esc(r.link)}" target="_blank" rel="noopener" style="text-decoration:none">${svg('link').replace('<svg','<svg width="12" height="12"')} Evidencia</a>`:''}</div>
+        ${r.coment?`<p style="font-size:13px;color:var(--ink-2);margin-top:8px">${esc(r.coment)}</p>`:''}</div>
+      ${ro()?'':`<div class="acts"><button class="icon-btn" onclick="openForm('${key}',${i})" aria-label="Editar">${svg('edit')}</button>
+        <button class="icon-btn" onclick="del('${key}',${i})" aria-label="Eliminar">${svg('trash')}</button></div>`}</div>`).join('');
+  return appHeader(sec.title, sec.n) + `<div class="scroll">${ro()?'<div class="banner">Modo invitado: solo puedes consultar.</div>':''}
+    ${items || `<div class="empty"><b>${sec.empty}</b>Toca “${sec.add}” para comenzar.</div>`}<div style="height:70px"></div></div>
+    ${ro()?'':`<button class="btn primary fab" onclick="openForm('${key}')">${svg('plus',2.4)} ${sec.add}</button>`}`;
+}
+
+/* ---------- 7. Habilidades ---------- */
+function vSkills(){
+  const cards = SKILLS.map((s,i)=>{
+    const lv = S.skills[s]||0;
+    return `<div class="card skill"><header><b>${i+1}. ${s}</b>
+      <button class="sw ${lv?'on':''}" ${ro()?'disabled':''} onclick="toggleSkill('${s}')" aria-label="Activar ${s}"></button></header>
+      ${lv?`<div class="dots">${[1,2,3,4,5].map(n=>`<button class="${n<=lv?'on':''}" ${ro()?'disabled':''} onclick="setSkill('${s}',${n})">${n}</button>`).join('')}</div>
+      <div class="legend"><span>Básico</span><span>${LEVELS[lv-1]}</span><span>Experto</span></div>`:''}</div>`;
+  }).join('');
+  return appHeader('Habilidades',7) + `<div class="scroll">${ro()?'<div class="banner">Modo invitado: solo puedes consultar.</div>':''}
+    <p style="font-size:14px;color:var(--ink-2);margin:0 0 14px">Activa las habilidades que dominas y marca tu nivel.</p>${cards}</div>`;
+}
+
+/* ---------- 8. Intereses ---------- */
+function vInterests(){
+  const t = S.intTab, rows = S.interests[t];
+  const tabs = `<div class="seg" style="margin-top:4px">${Object.entries(INTERESTS).map(([k,l])=>`<button class="${t===k?'on':''}" onclick="S.intTab='${k}';render()">${k==='deporte'?'1. ':'2. '}${l}</button>`).join('')}</div>`;
+  const items = rows.map((r,i)=>`<div class="card item"><div class="dot">${esc(r.nombre[0].toUpperCase())}</div>
+      <div class="body"><h4>${esc(r.nombre)}</h4><div class="meta">${r.doc?docChip(r):'<span class="chip warn">Sin evidencia</span>'}</div></div>
+      ${ro()?'':`<div class="acts"><button class="icon-btn" onclick="openInterest(${i})">${svg('edit')}</button><button class="icon-btn" onclick="delInterest(${i})">${svg('trash')}</button></div>`}</div>`).join('');
+  return appHeader('Intereses',8) + `<div class="scroll">${ro()?'<div class="banner">Modo invitado: solo puedes consultar.</div>':''}${tabs}
+    ${items || `<div class="empty"><b>Sin registros de ${INTERESTS[t].toLowerCase()}</b>Agrega una actividad con su evidencia.</div>`}<div style="height:70px"></div></div>
+    ${ro()?'':`<button class="btn primary fab" onclick="openInterest()">${svg('plus',2.4)} Agregar</button>`}`;
+}
+
+/* ---------- 9. C.V. ---------- */
+function cvHTML(){
+  const p = S.profile, L = S.lists;
+  const sec = (t, rows) => rows ? `<h5>${t}</h5>${rows}` : '';
+  const rows = (arr, f) => arr.map(r=>{ const [a,b,c]=f(r); return `<div class="r"><span><b>${esc(a)}</b>${b?' · '+esc(b):''}</span><span>${esc(c)}</span></div>`; }).join('');
+  const sk = Object.entries(S.skills).map(([k,v])=>`<span>${esc(k)} · ${LEVELS[v-1]}</span>`).join('');
+  const it = ['deporte','cultural'].flatMap(k=>S.interests[k].map(r=>`<span>${INTERESTS[k]}: ${esc(r.nombre)}</span>`)).join('');
+  return `<div class="paper"><div class="head"><div class="ph">${p.foto?`<img src="${p.foto}" alt="">`:svg('user',1.6).replace('<svg','<svg width="32" height="32" style="color:var(--teal-d)"')}</div>
+    <div><h2>${esc(p.nombre||'Tu nombre')}</h2><div style="color:var(--ink-2)">${[p.correo,p.tel].filter(Boolean).map(esc).join(' · ')||'Correo · Teléfono'}</div></div></div>
+    ${sec('Formación académica', rows(L.academica, r=>[r.nivel,r.inst,range(r.fi,r.ff,'En curso')]))}
+    ${sec('Formación extracurricular', rows(L.extra, r=>[r.nombre,r.tipo,fmtDate(r.fecha)]))}
+    ${sec('Experiencia laboral', rows(L.laboral, r=>[r.puesto,r.empresa,range(r.fi,r.ff,'Actual')]))}
+    ${sec('Proyectos y prácticas', rows(L.proyecto, r=>[r.nombre,r.asig,r.tipo]))}
+    ${sk?`<h5>Habilidades</h5><div class="tags">${sk}</div>`:''}
+    ${it?`<h5>Intereses</h5><div class="tags">${it}</div>`:''}</div>`;
+}
+function vCV(){
+  return appHeader('Imprimir C.V.',9) + `<div class="scroll"><p style="font-size:14px;color:var(--ink-2);margin:0 0 12px">Vista previa con la información que has capturado.</p>
+    ${cvHTML()}<button class="btn primary block" style="margin-top:16px" onclick="exportPDF()">${svg('print')} Guardar / compartir PDF</button></div>`;
+}
+
+/* Exporta el C.V.: en la app Android genera el PDF y abre el menú de compartir; en navegador usa imprimir */
+async function exportPDF(){
+  const cap = window.Capacitor;
+  const native = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+  if(!native){ window.print(); return; }
+  if(!window.html2pdf){ toast('Conéctate a internet la primera vez para generar el PDF'); return; }
+  try{
+    toast('Generando PDF…');
+    const el = document.querySelector('.paper');
+    const uri = await html2pdf().set({ margin:10, filename:'CV.pdf', image:{type:'jpeg',quality:.95},
+      html2canvas:{scale:2,useCORS:true}, jsPDF:{unit:'mm',format:'a4',orientation:'portrait'} }).from(el).outputPdf('datauristring');
+    const { Filesystem, Share } = cap.Plugins;
+    const w = await Filesystem.writeFile({ path:'CV.pdf', data:uri.split(',')[1], directory:'CACHE' });
+    await Share.share({ title:'Mi C.V.', url:w.uri, dialogTitle:'Guardar o compartir C.V.' });
+  }catch(e){ console.error(e); toast('No se pudo generar el PDF'); }
+}
+
+/* ================= hojas modales ================= */
+function vSheet(){
+  const sh = S.sheet;
+  return `<div class="overlay" onclick="if(event.target===this){S.sheet=null;render()}"><div class="sheet"><div class="grab"></div>
+    <h3>${esc(sh.title)}</h3><form id="fSheet">${sh.html}
+    <div class="row2" style="margin-top:6px"><button type="button" class="btn ghost" onclick="S.sheet=null;render()">Cancelar</button><button class="btn primary">Guardar</button></div></form></div></div>`;
+}
+function fieldHTML(f, val){
+  const v = val ?? '', req = f.req?'required':'';
+  const lab = (inner)=>`<label class="f"><span>${f.label}${f.req?' *':''}</span>${inner}${f.hint?`<small style="color:var(--ink-2);font-size:11.5px;display:block;margin-top:4px">${f.hint}</small>`:''}</label>`;
+  if(f.type==='select') return lab(`<select class="in" name="${f.k}" ${req}><option value="">Selecciona…</option>${f.opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`);
+  if(f.type==='radio') return `<div style="margin-bottom:14px"><div style="font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--ink-2)">${f.label} *</div><div class="radios" style="margin:0">${f.opts.map((o,i)=>`<label><input type="radio" name="${f.k}" value="${o}" ${(v?o===v:i===0)?'checked':''}><span>${o}</span></label>`).join('')}</div></div>`;
+  if(f.type==='textarea') return lab(`<textarea class="in" name="${f.k}">${esc(v)}</textarea>`);
+  if(f.type==='file') return lab(`<span class="file ${v?'has':''}">${svg('clip')}<span class="fn">${esc(v||'Adjuntar archivo')}</span><input type="file" name="${f.k}"></span>`);
+  return lab(`<input class="in" type="${f.type||'text'}" name="${f.k}" value="${esc(v)}" placeholder="${f.placeholder||''}" ${req}>`);
+}
+function openForm(key, idx){
+  const sec = SECTIONS[key], cur = idx!=null ? S.lists[key][idx] : {};
+  let html = '', buf = [];
+  sec.fields.forEach(f=>{
+    if(f.half){ buf.push(fieldHTML(f,cur[f.k])); if(buf.length===2){ html += `<div class="row2">${buf.join('')}</div>`; buf=[]; } }
+    else { if(buf.length){ html += `<div class="row2">${buf.join('')}</div>`; buf=[]; } html += fieldHTML(f,cur[f.k]); }
+  });
+  S.sheet = { title:(idx!=null?'Editar · ':'Nuevo · ')+sec.title, html, key, idx };
+  render();
+}
+function openInterest(idx){
+  const cur = idx!=null ? S.interests[S.intTab][idx] : {};
+  const fs = [{k:'nombre',label:'Nombre',req:1},{k:'doc',label:'Evidencia',type:'file'}];
+  S.sheet = { title:(idx!=null?'Editar · ':'Nuevo · ')+INTERESTS[S.intTab], html:fs.map(f=>fieldHTML(f,cur[f.k])).join(''), interest:true, idx };
+  render();
+}
+
+/* ================= acciones ================= */
+function del(key,i){ if(confirm('¿Eliminar este registro?')){ S.lists[key].splice(i,1); render(); toast('Registro eliminado'); } }
+function delInterest(i){ if(confirm('¿Eliminar este registro?')){ S.interests[S.intTab].splice(i,1); render(); toast('Registro eliminado'); } }
+function toggleSkill(s){ if(S.skills[s]) delete S.skills[s]; else S.skills[s]=1; render(); }
+function setSkill(s,n){ S.skills[s]=n; render(); }
+function logout(){ S.user=null; S.role=null; S.authTab='login'; go('auth'); }
+function login(user, role){ S.user=user; S.role=role; go('home'); }
+
+function bind(){
+  const $ = s => document.querySelector(s);
+  const fl = $('#fLogin'); if(fl) fl.onsubmit = e => { e.preventDefault(); login(new FormData(fl).get('user'), 'Local'); };
+  const fr = $('#fReg'); if(fr) fr.onsubmit = e => { e.preventDefault(); const d=new FormData(fr); S.profile.nombre=d.get('nombre'); S.profile.correo=d.get('correo'); login(d.get('user'), d.get('tipo')); };
+  const bg = $('#bGuest'); if(bg) bg.onclick = () => login('Invitado','invitado');
+
+  const fp = $('#fPerfil'); if(fp) fp.onsubmit = e => { e.preventDefault(); const d=new FormData(fp);
+    ['nombre','tel','correo'].forEach(k=>S.profile[k]=d.get(k)); S.profile.curp=(d.get('curp')||'').toUpperCase(); toast('Perfil guardado'); };
+  const foto = $('#foto'); if(foto) foto.onchange = async () => { const f=foto.files[0]; if(!f) return; S.profile.foto = await readFile(f); render(); };
+  document.querySelectorAll('input[data-file]').forEach(inp => inp.onchange = async () => {
+    const f = inp.files[0]; if(!f) return;
+    S.profile[inp.dataset.file] = f.name; S.profile[inp.dataset.file+'Data'] = await readFile(f); render(); });
+
+  document.querySelectorAll('.sheet input[type=file]').forEach(inp => inp.onchange = () => {
+    const box = inp.closest('.file'); if(inp.files[0]){ box.classList.add('has'); box.querySelector('.fn').textContent = inp.files[0].name; } });
+
+  const fs = $('#fSheet'); if(fs) fs.onsubmit = async e => { e.preventDefault(); const d = new FormData(fs), sh = S.sheet;
+    const fdata = async (k, prev) => { const f = d.get(k); if(f && f.name) return { n:f.name, u:await readFile(f) }; return { n:prev[k]||'', u:prev[k+'Data']||'' }; };
+    if(sh.interest){
+      const arr = S.interests[S.intTab], prev = sh.idx!=null ? arr[sh.idx] : {};
+      const x = await fdata('doc', prev), rec = { nombre:d.get('nombre'), doc:x.n, docData:x.u };
+      sh.idx!=null ? arr[sh.idx]=rec : arr.push(rec);
+    } else {
+      const sec = SECTIONS[sh.key], arr = S.lists[sh.key], prev = sh.idx!=null ? arr[sh.idx] : {}, rec = {};
+      const a = d.get('fi'), b = d.get('ff');
+      if(a && b && b < a){ alert('La fecha de fin no puede ser anterior a la de inicio.'); return; }
+      for(const f of sec.fields){
+        if(f.type==='file'){ const x = await fdata(f.k, prev); rec[f.k]=x.n; rec[f.k+'Data']=x.u; }
+        else rec[f.k] = (d.get(f.k)||'').toString().trim();
+      }
+      sh.idx!=null ? arr[sh.idx]=rec : arr.push(rec);
+    }
+    S.sheet = null; render(); toast('Guardado correctamente'); };
+}
+
+load();
+</script>
+</body>
+</html>
